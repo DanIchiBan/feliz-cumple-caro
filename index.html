@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>¡Feliz Cumpleaños, Caro! 🎉</title>
+  <title>¡Feliz Cumpleaños, Caro! 🎸</title>
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
     * {
@@ -18,14 +18,29 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(135deg, #fdfbfb 0%, #f6e6ea 50%, #f3d5e0 100%);
-      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at center, #1f1135 0%, #0d0717 65%, #050308 100%);
+      font-family: 'Montserrat', sans-serif;
+      color: #f3e8ff;
       overflow: hidden;
       padding: 20px;
       position: relative;
     }
 
-    #confetti-canvas {
+    /* Partículas sutiles de fondo estilo concierto */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: 
+        radial-gradient(2px 2px at 20% 30%, rgba(212, 175, 55, 0.3), transparent),
+        radial-gradient(2px 2px at 80% 20%, rgba(192, 132, 252, 0.3), transparent),
+        radial-gradient(2px 2px at 40% 80%, rgba(236, 72, 153, 0.25), transparent),
+        radial-gradient(2px 2px at 75% 75%, rgba(212, 175, 55, 0.25), transparent);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    #fx-canvas {
       position: fixed;
       top: 0;
       left: 0;
@@ -45,43 +60,118 @@
       z-index: 10;
     }
 
-    /* Instrucción inicial */
-    .hint {
-      margin-bottom: 25px;
-      color: #9e4762;
+    /* Botón inicial para desbloquear audio */
+    .start-btn {
+      background: linear-gradient(135deg, #d4af37, #aa771c);
+      color: #0d0717;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 30px;
+      font-family: 'Montserrat', sans-serif;
       font-size: 0.95rem;
       font-weight: 600;
       letter-spacing: 0.5px;
-      animation: pulse 1.8s infinite;
-      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 0 25px rgba(212, 175, 55, 0.45);
+      margin-bottom: 28px;
+      transition: transform 0.2s ease, opacity 0.4s ease;
+      animation: glowPulse 2s infinite;
     }
 
-    .hint.hidden {
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.4s ease;
+    .start-btn:hover {
+      transform: scale(1.04);
     }
 
-    @keyframes pulse {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-5px); }
+    .start-btn.hidden {
+      display: none;
     }
 
-    /* Contenedor del sobre */
+    @keyframes glowPulse {
+      0%, 100% { box-shadow: 0 0 18px rgba(212, 175, 55, 0.4); }
+      50% { box-shadow: 0 0 32px rgba(212, 175, 55, 0.8); }
+    }
+
+    /* Ecualizador mientras suena el intro */
+    .equalizer {
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 5px;
+      height: 32px;
+      margin-bottom: 24px;
+    }
+
+    .equalizer.active {
+      display: flex;
+    }
+
+    .bar {
+      width: 5px;
+      height: 8px;
+      background: linear-gradient(to top, #a855f7, #f472b6, #fde047);
+      border-radius: 3px;
+      animation: eqBounce 0.8s ease-in-out infinite alternate;
+    }
+
+    .bar:nth-child(1) { animation-delay: 0.1s; }
+    .bar:nth-child(2) { animation-delay: 0.3s; }
+    .bar:nth-child(3) { animation-delay: 0.0s; }
+    .bar:nth-child(4) { animation-delay: 0.4s; }
+    .bar:nth-child(5) { animation-delay: 0.2s; }
+    .bar:nth-child(6) { animation-delay: 0.5s; }
+    .bar:nth-child(7) { animation-delay: 0.15s; }
+
+    @keyframes eqBounce {
+      0% { height: 6px; }
+      100% { height: 30px; }
+    }
+
+    /* Botón de abrir sobre (aparece al terminar el intro) */
+    .open-btn {
+      display: none;
+      background: linear-gradient(135deg, #9333ea, #ec4899);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 14px 30px;
+      border-radius: 30px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      box-shadow: 0 0 25px rgba(236, 72, 153, 0.55);
+      margin-bottom: 26px;
+      animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    .open-btn.visible {
+      display: inline-block;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.7); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Sobre rockero oscuro */
     .envelope-wrapper {
       position: relative;
       width: 310px;
       height: 210px;
-      cursor: pointer;
-      transition: transform 0.6s ease, opacity 0.6s ease;
+      transition: transform 0.7s ease, opacity 0.7s ease;
     }
 
-    .envelope-wrapper:hover {
-      transform: scale(1.03);
+    .envelope-wrapper.playing {
+      animation: heartbeat 1.4s ease-in-out infinite;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.025); }
     }
 
     .envelope-wrapper.opened {
-      transform: translateY(120px) scale(0.9);
+      transform: translateY(130px) scale(0.85);
       opacity: 0;
       pointer-events: none;
     }
@@ -90,12 +180,12 @@
       position: absolute;
       width: 100%;
       height: 100%;
-      background: #e58ea7;
+      background: #181226;
       border-radius: 12px;
-      box-shadow: 0 15px 35px rgba(158, 71, 98, 0.25);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75), 0 0 25px rgba(147, 51, 234, 0.25);
     }
 
-    /* Solapa superior */
     .flap {
       position: absolute;
       top: 0;
@@ -104,7 +194,7 @@
       height: 0;
       border-left: 155px solid transparent;
       border-right: 155px solid transparent;
-      border-top: 118px solid #d4728e;
+      border-top: 118px solid #241938;
       transform-origin: top;
       transition: transform 0.6s ease;
       z-index: 4;
@@ -117,45 +207,44 @@
       z-index: 1;
     }
 
-    /* Bolsillo frontal del sobre */
     .pocket {
       position: absolute;
       bottom: 0;
       left: 0;
       width: 0;
       height: 0;
-      border-left: 155px solid #f2a4ba;
-      border-right: 155px solid #eb96ae;
-      border-bottom: 115px solid #f7b5c8;
+      border-left: 155px solid #1e1530;
+      border-right: 155px solid #1a122b;
+      border-bottom: 115px solid #231838;
       border-top: 95px solid transparent;
       border-bottom-left-radius: 12px;
       border-bottom-right-radius: 12px;
       z-index: 3;
     }
 
-    /* Sello dorado */
+    /* Sello dorado rockero */
     .seal {
       position: absolute;
-      top: 92px;
+      top: 90px;
       left: 50%;
       transform: translateX(-50%);
-      width: 54px;
-      height: 54px;
-      background: radial-gradient(circle at 30% 30%, #ffe680, #d4af37);
+      width: 56px;
+      height: 56px;
+      background: radial-gradient(circle at 30% 30%, #fde047, #b45309);
       border-radius: 50%;
       z-index: 5;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-      border: 2px dashed #fff5cc;
-      font-size: 1.4rem;
+      box-shadow: 0 0 18px rgba(253, 224, 71, 0.5);
+      border: 2px solid #fef08a;
+      font-size: 1.45rem;
       transition: opacity 0.3s ease, transform 0.3s ease;
     }
 
     .envelope-wrapper.opening .seal {
       opacity: 0;
-      transform: translateX(-50%) scale(0.5);
+      transform: translateX(-50%) scale(0.4);
     }
 
     .to-label {
@@ -163,10 +252,12 @@
       bottom: 18px;
       width: 100%;
       text-align: center;
-      color: #7a2e46;
-      font-family: 'Dancing Script', cursive;
-      font-size: 1.6rem;
+      color: #fde047;
+      font-family: 'Cinzel', serif;
+      font-size: 1.25rem;
+      letter-spacing: 2px;
       z-index: 4;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
     }
 
     /* Tarjeta interior desplegable */
@@ -176,12 +267,12 @@
       left: 50%;
       transform: translate(-50%, -40%) scale(0.85);
       width: 90%;
-      max-width: 390px;
-      background: #ffffff;
+      max-width: 400px;
+      background: linear-gradient(160deg, #1b112c 0%, #110b1d 100%);
       border-radius: 20px;
-      padding: 35px 28px;
-      box-shadow: 0 20px 50px rgba(158, 71, 98, 0.22);
-      border: 2px solid #fce4ec;
+      padding: 34px 26px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 35px rgba(168, 85, 247, 0.3);
+      border: 1px solid rgba(212, 175, 55, 0.45);
       text-align: center;
       opacity: 0;
       pointer-events: none;
@@ -195,182 +286,327 @@
       transform: translate(-50%, -50%) scale(1);
     }
 
-    .card-badge {
-      display: inline-block;
-      background: #fff0f5;
-      color: #d45d82;
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 6px 14px;
-      border-radius: 20px;
+    .card-quote {
+      font-size: 0.78rem;
+      color: #d8b4fe;
+      font-style: italic;
       margin-bottom: 14px;
-      text-transform: uppercase;
-      letter-spacing: 1px;
+      letter-spacing: 0.4px;
     }
 
     .card h1 {
-      font-family: 'Dancing Script', cursive;
-      font-size: 2.6rem;
-      color: #c2466c;
-      margin-bottom: 16px;
-      line-height: 1.1;
+      font-family: 'Cinzel', serif;
+      font-size: 1.85rem;
+      background: linear-gradient(to right, #fde047, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 18px;
+      line-height: 1.25;
     }
 
     .card p {
-      color: #4a4a4a;
-      font-size: 1.02rem;
-      line-height: 1.7;
+      color: #f3e8ff;
+      font-size: 1rem;
+      line-height: 1.75;
       margin-bottom: 26px;
-      font-weight: 400;
+      font-weight: 300;
     }
 
-    .celebrate-btn {
-      background: linear-gradient(135deg, #e57396, #c2466c);
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      background: linear-gradient(135deg, #9333ea, #db2777);
       color: white;
       border: none;
-      padding: 12px 24px;
-      border-radius: 30px;
-      font-family: 'Poppins', sans-serif;
-      font-size: 0.9rem;
+      padding: 11px 20px;
+      border-radius: 25px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      box-shadow: 0 6px 18px rgba(194, 70, 108, 0.3);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 4px 15px rgba(219, 39, 119, 0.4);
+      transition: transform 0.2s ease;
     }
 
-    .celebrate-btn:active {
+    .action-btn.secondary {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(253, 224, 71, 0.4);
+      color: #fde047;
+      box-shadow: none;
+    }
+
+    .action-btn:active {
       transform: scale(0.95);
     }
   </style>
 </head>
 <body>
 
-  <canvas id="confetti-canvas"></canvas>
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- Audio externo opcional (celula.mp3 en la misma carpeta) -->
+  <audio id="bg-audio" src="celula.mp3" preload="auto"></audio>
 
   <div class="scene">
-    <div class="hint" id="hint">✨ Toca el sobre para abrir tu tarjeta ✨</div>
+    <button class="start-btn" id="start-btn" onclick="startExperience()">🎸 Toca para escuchar el intro</button>
 
-    <div class="envelope-wrapper" id="envelope" onclick="openEnvelope()">
+    <div class="equalizer" id="equalizer">
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+    </div>
+
+    <button class="open-btn" id="open-btn" onclick="openEnvelope()">✨ Abrir tarjeta ✨</button>
+
+    <div class="envelope-wrapper" id="envelope">
       <div class="envelope-back"></div>
       <div class="flap"></div>
       <div class="pocket"></div>
-      <div class="seal">🎂</div>
-      <div class="to-label">Para: Caro</div>
+      <div class="seal">🎸</div>
+      <div class="to-label">PARA: CARO</div>
     </div>
   </div>
 
   <div class="card" id="card">
-    <div class="card-badge">✨ Hoy es tu día ✨</div>
+    <div class="card-quote">“No dejes que nos pase lo que a la célula...”</div>
     <h1>¡Feliz cumpleaños, Caro!</h1>
     <p>
-      Qué alegría saludarte. Deseo que tengas un día muy bonito y que este año venga lleno de cosas buenas para ti. ¡Te mando un abrazo grande grande!
+	Qué alegría saludarte. Deseo que tengas un día muy bonito y que este año venga lleno de cosas buenas para ti. ¡Te mando un abrazo grande grande!
     </p>
-    <button class="celebrate-btn" onclick="launchCelebration()">🎉 ¡Más confeti!</button>
+    <button class="action-btn" onclick="launchCellExplosion()">💥 ¡Explosión de confeti!</button>	
+    <button class="action-btn.secondary" onclick="replayIntro()">🎵 Repetir intro</button>
   </div>
 
   <script>
-    const canvas = document.getElementById('confetti-canvas');
-    const ctx = canvas.getContext('2d');
-    let particles = [];
-    let animationId = null;
-
-    function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
-
-    const colors = ['#ff598f', '#ff9a76', '#ffd166', '#06d6a0', '#4cc9f0', '#b5179e', '#f72585'];
-
-    function createParticles(count) {
-      for (let i = 0; i < count; i++) {
-        const isStreamer = Math.random() > 0.65;
-        particles.push({
-          x: Math.random() * canvas.width,
-          y: -20 - Math.random() * 200,
-          w: isStreamer ? 6 : 8 + Math.random() * 6,
-          h: isStreamer ? 22 + Math.random() * 14 : 6 + Math.random() * 6,
-          color: colors[Math.floor(Math.random() * colors.length)],
-          speedY: 2.2 + Math.random() * 3.2,
-          speedX: (Math.random() - 0.5) * 2.5,
-          angle: Math.random() * 360,
-          spin: (Math.random() - 0.5) * 8,
-          wobble: Math.random() * 10,
-          wobbleSpeed: 0.05 + Math.random() * 0.05,
-          isStreamer: isStreamer
-        });
-      }
-    }
-
-    function updateAndDraw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.y += p.speedY;
-        p.wobble += p.wobbleSpeed;
-        p.x += p.speedX + Math.sin(p.wobble) * 1.2;
-        p.angle += p.spin;
-
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate((p.angle * Math.PI) / 180);
-        ctx.fillStyle = p.color;
-
-        if (p.isStreamer) {
-          // Forma ondulada para serpentinas
-          ctx.beginPath();
-          ctx.moveTo(-p.w / 2, -p.h / 2);
-          ctx.quadraticCurveTo(p.w, 0, -p.w / 2, p.h / 2);
-          ctx.lineTo(p.w / 2, p.h / 2);
-          ctx.quadraticCurveTo(p.w * 2, 0, p.w / 2, -p.h / 2);
-          ctx.closePath();
-          ctx.fill();
-        } else {
-          // Confeti rectangular clásico
-          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-        }
-
-        ctx.restore();
-
-        if (p.y > canvas.height + 40) {
-          particles.splice(i, 1);
-        }
-      }
-
-      if (particles.length > 0) {
-        animationId = requestAnimationFrame(updateAndDraw);
-      } else {
-        animationId = null;
-      }
-    }
-
-    function launchCelebration() {
-      createParticles(110);
-      if (!animationId) {
-        updateAndDraw();
-      }
-    }
-
-    let isOpened = false;
-    function openEnvelope() {
-      if (isOpened) return;
-      isOpened = true;
-
-      const envelope = document.getElementById('envelope');
-      const hint = document.getElementById('hint');
-      const card = document.getElementById('card');
-
-      hint.classList.add('hidden');
-      envelope.classList.add('opening');
-
-      setTimeout(() => {
-        envelope.classList.add('opened');
-        card.classList.add('visible');
-        launchCelebration();
-      }, 450);
-    }
+	const audioEl = document.getElementById('bg-audio');
+const startBtn = document.getElementById('start-btn');
+const equalizer = document.getElementById('equalizer');
+const openBtn = document.getElementById('open-btn');
+const envelope = document.getElementById('envelope');
+const card = document.getElementById('card');
+let useSynth = false;
+let audioCtx = null;
+let introTimeout = null;
+// Detectar si celula.mp3 existe o no
+audioEl.addEventListener('error', () => {
+useSynth = true;
+});
+function showOpenButton() {
+equalizer.classList.remove('active');
+envelope.classList.remove('playing');
+openBtn.classList.add('visible');
+}
+// Sintetizador Web Audio API con arpegio estilo guitarra limpia (intro La célula que explota)
+function playSynthesizedIntro() {
+const AudioContext = window.AudioContext || window.webkitAudioContext;
+if (!audioCtx) audioCtx = new AudioContext();
+if (audioCtx.state === 'suspended') audioCtx.resume();
+const now = audioCtx.currentTime;
+// Efecto de eco/delay sutil
+const delay = audioCtx.createDelay();
+delay.delayTime.value = 0.28;
+const feedback = audioCtx.createGain();
+feedback.gain.value = 0.25;
+delay.connect(feedback);
+feedback.connect(delay);
+delay.connect(audioCtx.destination);
+// Arpegio característico en Mi menor / Do / Sol / Re (frecuencias en Hz)
+const pattern = [
+// Compás 1 (Em)
+{ f: 164.81, t: 0.0, d: 0.45 }, { f: 246.94, t: 0.35, d: 0.45 }, { f: 329.63, t: 0.70, d: 0.45 },
+{ f: 392.00, t: 1.05, d: 0.45 }, { f: 329.63, t: 1.40, d: 0.45 }, { f: 246.94, t: 1.75, d: 0.45 },
+// Compás 2 (C)
+{ f: 130.81, t: 2.15, d: 0.45 }, { f: 261.63, t: 2.50, d: 0.45 }, { f: 329.63, t: 2.85, d: 0.45 },
+{ f: 392.00, t: 3.20, d: 0.45 }, { f: 329.63, t: 3.55, d: 0.45 }, { f: 261.63, t: 3.90, d: 0.45 },
+// Compás 3 (G)
+{ f: 196.00, t: 4.30, d: 0.45 }, { f: 246.94, t: 4.65, d: 0.45 }, { f: 293.66, t: 5.00, d: 0.45 },
+{ f: 392.00, t: 5.35, d: 0.45 }, { f: 293.66, t: 5.70, d: 0.45 }, { f: 246.94, t: 6.05, d: 0.45 },
+// Compás 4 (D -> Em cierre)
+{ f: 146.83, t: 6.45, d: 0.45 }, { f: 220.00, t: 6.80, d: 0.45 }, { f: 293.66, t: 7.15, d: 0.45 },
+{ f: 369.99, t: 7.50, d: 0.55 }, { f: 329.63, t: 8.10, d: 1.40 }
+];
+pattern.forEach(note => {
+const osc = audioCtx.createOscillator();
+const gain = audioCtx.createGain();
+osc.type = 'triangle';
+osc.frequency.setValueAtTime(note.f, now + note.t);
+gain.gain.setValueAtTime(0.001, now + note.t);
+gain.gain.linearRampToValueAtTime(0.22, now + note.t + 0.04);
+gain.gain.exponentialRampToValueAtTime(0.001, now + note.t + note.d + 0.35);
+osc.connect(gain);
+gain.connect(audioCtx.destination);
+gain.connect(delay);
+osc.start(now + note.t);
+osc.stop(now + note.t + note.d + 0.4);
+});
+clearTimeout(introTimeout);
+introTimeout = setTimeout(() => {
+showOpenButton();
+}, 9400);
+}
+function startExperience() {
+startBtn.classList.add('hidden');
+equalizer.classList.add('active');
+envelope.classList.add('playing');
+if (!useSynth) {
+audioEl.currentTime = 0;
+const playPromise = audioEl.play();
+if (playPromise !== undefined) {
+playPromise.then(() => {
+// Si el MP3 es corto (< 20s), espera a que termine; si subiste la canción entera, muestra el botón a los 16s
+audioEl.onended = () => showOpenButton();
+clearTimeout(introTimeout);
+introTimeout = setTimeout(() => {
+if (!openBtn.classList.contains('visible')) {
+showOpenButton();
+}
+}, 16000);
+}).catch(() => {
+useSynth = true;
+playSynthesizedIntro();
+});
+}
+} else {
+playSynthesizedIntro();
+}
+}
+function replayIntro() {
+if (!useSynth) {
+audioEl.currentTime = 0;
+audioEl.play().catch(() => playSynthesizedIntro());
+} else {
+playSynthesizedIntro();
+}
+}
+/* --- SISTEMA DE PARTÍCULAS: EXPLOSIÓN DE CÉLULA + CONFETI + SERPENTINAS --- */
+const canvas = document.getElementById('fx-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+let animId = null;
+function resizeCanvas() {
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+const colors = ['#fde047', '#ec4899', '#a855f7', '#38bdf8', '#fb7185', '#f59e0b'];
+function launchCellExplosion() {
+const centerX = canvas.width / 2;
+const centerY = canvas.height / 2;
+// 1. Chispas radiales desde el centro (efecto célula explotando)
+for (let i = 0; i < 65; i++) {
+const angle = (Math.PI * 2 * i) / 65 + (Math.random() * 0.2);
+const speed = 3 + Math.random() * 7;
+particles.push({
+type: 'spark',
+x: centerX,
+y: centerY,
+vx: Math.cos(angle) * speed,
+vy: Math.sin(angle) * speed,
+radius: 2.5 + Math.random() * 3,
+color: colors[Math.floor(Math.random() * colors.length)],
+alpha: 1,
+decay: 0.015 + Math.random() * 0.015
+});
+}
+// 2. Confeti y serpentinas cayendo desde arriba
+for (let i = 0; i < 100; i++) {
+const isStreamer = Math.random() > 0.65;
+particles.push({
+type: isStreamer ? 'streamer' : 'confetti',
+x: Math.random() * canvas.width,
+y: -20 - Math.random() * 180,
+w: isStreamer ? 6 : 8 + Math.random() * 6,
+h: isStreamer ? 22 + Math.random() * 14 : 6 + Math.random() * 6,
+color: colors[Math.floor(Math.random() * colors.length)],
+vy: 2.4 + Math.random() * 3.2,
+vx: (Math.random() - 0.5) * 2.5,
+angle: Math.random() * 360,
+spin: (Math.random() - 0.5) * 8,
+wobble: Math.random() * 10,
+wobbleSpeed: 0.05 + Math.random() * 0.05
+});
+}
+if (!animId) updateFx();
+}
+function updateFx() {
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+for (let i = particles.length - 1; i >= 0; i--) {
+const p = particles[i];
+if (p.type === 'spark') {
+p.x += p.vx;
+p.y += p.vy;
+p.vx *= 0.96;
+p.vy *= 0.96;
+p.alpha -= p.decay;
+if (p.alpha <= 0) {
+particles.splice(i, 1);
+continue;
+}
+ctx.save();
+ctx.globalAlpha = p.alpha;
+ctx.beginPath();
+ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+ctx.fillStyle = p.color;
+ctx.shadowBlur = 10;
+ctx.shadowColor = p.color;
+ctx.fill();
+ctx.restore();
+} else {
+p.y += p.vy;
+p.wobble += p.wobbleSpeed;
+p.x += p.vx + Math.sin(p.wobble) * 1.2;
+p.angle += p.spin;
+ctx.save();
+ctx.translate(p.x, p.y);
+ctx.rotate((p.angle * Math.PI) / 180);
+ctx.fillStyle = p.color;
+if (p.type === 'streamer') {
+ctx.beginPath();
+ctx.moveTo(-p.w / 2, -p.h / 2);
+ctx.quadraticCurveTo(p.w, 0, -p.w / 2, p.h / 2);
+ctx.lineTo(p.w / 2, p.h / 2);
+ctx.quadraticCurveTo(p.w * 2, 0, p.w / 2, -p.h / 2);
+ctx.closePath();
+ctx.fill();
+} else {
+ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+}
+ctx.restore();
+if (p.y > canvas.height + 40) {
+particles.splice(i, 1);
+}
+}
+}
+if (particles.length > 0) {
+animId = requestAnimationFrame(updateFx);
+} else {
+animId = null;
+}
+}
+let isOpened = false;
+function openEnvelope() {
+if (isOpened) return;
+isOpened = true;
+openBtn.classList.remove('visible');
+equalizer.classList.remove('active');
+envelope.classList.remove('playing');
+envelope.classList.add('opening');
+setTimeout(() => {
+envelope.classList.add('opened');
+card.classList.add('visible');
+launchCellExplosion();
+}, 450);
+}
   </script>
 </body>
 </html>
